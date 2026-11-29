@@ -1,0 +1,26 @@
+# Secrets and local env files, anywhere in the repo
+.env
+.env.local
+.env.*.local
+docker.env
+
+# Keys and certs
+*.pem
+*.key
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+
+# Local docs (course material, backlog snapshot, learning log), not committed
+docs/
+
+# Personal Claude Code instructions, local only
+CLAUDE.md
