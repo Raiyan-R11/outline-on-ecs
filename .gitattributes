@@ -1,0 +1,8 @@
+# Store text files with LF in the repo and check them out with LF on every OS.
+# Stops Windows (core.autocrlf) from turning every file into a CRLF "change".
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
