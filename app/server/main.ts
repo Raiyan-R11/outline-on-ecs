@@ -99,6 +99,15 @@ export async function start(id: number, disconnect: () => void) {
     ctx.body = "OK";
   });
 
+  // Shallow liveness check for the load balancer. It deliberately does not
+  // touch Postgres or Redis: a shared dependency outage would otherwise fail
+  // every task at once and make ECS replace healthy tasks. Use /_health for
+  // deep checks (post-deploy verification, monitoring).
+  router.get("/health", (ctx) => {
+    ctx.set("Cache-Control", "no-store");
+    ctx.body = { status: "ok" };
+  });
+
   app.use(router.routes());
 
   // catch errors on sockets detached from the app by an upgrade request, this
