@@ -1,0 +1,54 @@
+# LOCAL DEVELOPMENT ONLY. Not used on AWS.
+# Runs Outline with its dependencies to understand the app before deploying it to ECS.
+# Usage: cp docker.env.example docker.env (then fill in secrets), then: docker compose up -d
+name: outline-local
+
+services:
+  outline:
+    image: docker.getoutline.com/outlinewiki/outline:latest
+    env_file: ./docker.env
+    expose:
+      - "3000"
+    ports: ["3000:3000"]
+    volumes:
+      - storage-data:/var/lib/outline/data
+    depends_on:
+      - postgres
+      - valkey
+      - mailpit
+
+  valkey:
+    image: valkey/valkey:9.1.4-alpine3.24@sha256:56729e68bdda139cbd3f6a2538683dc3523325fc5711ea1a379938f1b37893f0
+    expose:
+      - "6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 30s
+      retries: 3
+
+  postgres:
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    expose:
+      - "5432"
+    volumes:
+      - database-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-d", "outline", "-U", "user"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+    # Local-only throwaway credentials: the DB is reachable only on the compose network and holds test data.
+    # Must match DATABASE_URL in docker.env. On AWS, RDS credentials come from Secrets Manager instead.
+    environment:
+      POSTGRES_USER: "user"
+      POSTGRES_PASSWORD: "pass"
+      POSTGRES_DB: "outline"
+
+  mailpit:
+    image: axllent/mailpit:v1.34@sha256:23a2ef85bc50853ab3093645d1d64679afd8887e89da5e48a88940c172591a4e
+    ports: ["1025:1025","8025:8025"]
+
+volumes:
+  storage-data:
+  database-data:
