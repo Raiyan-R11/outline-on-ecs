@@ -6,12 +6,12 @@
 docker.env*
 docs
 scripts
+**/.env*
 
 app/.vscode
 app/.github
 app/.circleci
 app/.DS_Store
-app/.env*
 app/.oxlintrc*
 app/*.log
 app/*.md
