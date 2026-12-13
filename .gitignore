@@ -14,6 +14,7 @@ docker.env
 *.tfstate.*
 *.tfplan
 crash.log
+state.config
 
 # OS / editor
 .DS_Store

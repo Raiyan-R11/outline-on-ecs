@@ -1,0 +1,3 @@
+bucket       = "bootstrap-tfstate-<accountid>-ap-south-1-an"
+region       = "ap-south-1"
+key          = "bootstrap/terraform.tfstate"
