@@ -1,3 +1,9 @@
+# Bootstrap
+#  - S3 backend
+#  - ECR repository
+
+# S3 backend ---
+
 data "aws_caller_identity" "current" {}
 data "aws_region" "current" {}
 
@@ -14,16 +20,12 @@ resource "aws_s3_bucket" "bootstrap" {
   }
 }
 
-#---
-
 resource "aws_s3_bucket_versioning" "bootstrap" {
   bucket = aws_s3_bucket.bootstrap.id
   versioning_configuration {
     status = "Enabled"
   }
 }
-
-#---
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "bootstrap" {
   bucket = aws_s3_bucket.bootstrap.id
@@ -35,8 +37,6 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "bootstrap" {
   }
 }
 
-#---
-
 resource "aws_s3_bucket_public_access_block" "bootstrap" {
   bucket = aws_s3_bucket.bootstrap.id
 
@@ -45,3 +45,57 @@ resource "aws_s3_bucket_public_access_block" "bootstrap" {
   ignore_public_acls      = true # ignores public ACLs on this bucket and any objects that it contains.
   restrict_public_buckets = true # only the bucket owner and AWS services can access this bucket if it has a public policy.
 }
+
+# ECR Repository ---
+
+resource "aws_ecr_repository" "app_repo" {
+  name                 = "outline"
+  image_tag_mutability = "IMMUTABLE"
+
+  image_scanning_configuration {
+    scan_on_push = true
+  }
+
+  tags = {
+    Name = "Outline app ECR repo"
+  }
+}
+
+
+resource "aws_ecr_lifecycle_policy" "app_lcp" {
+  repository = aws_ecr_repository.app_repo.name
+
+  policy = <<EOF
+{
+  "rules": [
+    {
+      "rulePriority": 1,
+      "description": "Expire untagged images",
+      "selection": {
+        "tagStatus": "untagged",
+        "countType": "sinceImagePushed",
+        "countUnit": "days",
+        "countNumber": 1
+      },
+      "action": {
+        "type": "expire"
+      }
+    },
+    {
+      "rulePriority": 2,
+      "description": "Keep last 30 images",
+      "selection": {
+        "tagStatus": "tagged",
+        "tagPatternList": ["*"],
+        "countType": "imageCountMoreThan",
+        "countNumber": 30
+      },
+      "action": {
+        "type": "expire"
+      }
+    }
+  ]
+}
+EOF
+}
+
