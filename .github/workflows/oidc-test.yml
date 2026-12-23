@@ -12,7 +12,7 @@ permissions:
 jobs:
   whoami:
     runs-on: ubuntu-latest
-    environment: pr
+    environment: production-infra
     steps:
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
