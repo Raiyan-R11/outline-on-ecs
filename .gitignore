@@ -13,6 +13,7 @@ docker.env
 *.tfstate
 *.tfstate.*
 *.tfplan
+tfplan
 crash.log
 state.config
 
