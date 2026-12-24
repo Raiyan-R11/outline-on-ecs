@@ -1,11 +1,14 @@
 # LOCAL DEVELOPMENT ONLY. Not used on AWS.
 # Runs Outline with its dependencies to understand the app before deploying it to ECS.
-# Usage: cp docker.env.example docker.env (then fill in secrets), then: docker compose up -d
+# Usage: cp docker.env.example docker.env (then fill in secrets), then: docker compose up -d --build
 name: outline-local
 
 services:
   outline:
-    image: docker.getoutline.com/outlinewiki/outline:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: outline:dev
     env_file: ./docker.env
     expose:
       - "3000"
