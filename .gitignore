@@ -22,7 +22,7 @@ state.config
 Thumbs.db
 
 # Local docs (course material, backlog snapshot, learning log), not committed
-docs/
+_docs/
 
 # Personal Claude Code instructions, local only
 CLAUDE.md

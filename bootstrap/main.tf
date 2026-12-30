@@ -113,7 +113,7 @@ locals {
   task_family           = "outline-task-family"
   migration_task_family = "outline-migration-task-family"
   ecs_role_prefix       = "outline-app"
-  infra_state_key       = "infra/terraform.tfstate"
+  infra_state_key       = "infra/prod/terraform.tfstate"
   s3_attachments_bucket = format("outline-attachments-%s-%s-an", data.aws_caller_identity.current.account_id, data.aws_region.current.region)
   secret_prefix         = "outline-secret"
 
