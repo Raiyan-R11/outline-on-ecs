@@ -16,6 +16,7 @@ docker.env
 tfplan
 crash.log
 state.config
+*.tfvars
 
 # OS / editor
 .DS_Store
