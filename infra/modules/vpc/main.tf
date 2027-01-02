@@ -1,10 +1,16 @@
-# VPC module
+# VPC module: three tiers (public, private app, private data) across two AZs
+#-- vpc
 #-- internet gateway
 #-- subnets
 #-- route table
 #-- route table association
+#-- nat gateway
+#-- eip
+#-- s3 endpoint
 
 data "aws_region" "current" {}
+
+#-- vpc
 
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
@@ -27,6 +33,8 @@ resource "aws_internet_gateway" "igw" {
 }
 
 #-- subnets
+# the /22 splits into eight /25 blocks: public 0-1, app 2-3, data 4-5 (6-7 spare).
+# the + 2 and + 4 offsets only work with exactly two AZs (checked in variables.tf).
 
 resource "aws_subnet" "public" {
   for_each = var.availability_zones
@@ -95,7 +103,7 @@ resource "aws_route_table" "private_app" {
   }
 }
 
-
+# no internet route on purpose: RDS and Redis only answer connections from the app tier.
 resource "aws_route_table" "private_data" {
   vpc_id = aws_vpc.main.id
 
@@ -128,6 +136,8 @@ resource "aws_route_table_association" "private_data" {
 }
 
 #-- nat gateway
+# one NAT to save cost: if its AZ fails, tasks in both AZs lose outbound access.
+# needed because Outline calls Cognito's login domain, which VPC endpoints don't support.
 
 resource "aws_nat_gateway" "ngw" {
   subnet_id     = aws_subnet.public[keys(var.availability_zones)[0]].id
@@ -150,6 +160,7 @@ resource "aws_eip" "ngw" {
 }
 
 #-- s3 endpoint
+# free gateway endpoint: keeps ECR image layers and attachments off the NAT's per-GB charge.
 
 resource "aws_vpc_endpoint" "s3" {
   vpc_id          = aws_vpc.main.id
